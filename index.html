@@ -3,27 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JOSI TRANSLATOR v20</title>
+  <title>JOSI TRANSLATOR - Tradutor 3D</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #151e32;
-      --input-bg: #0f172a;
-      --text: #ffffff;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      --bg-body: #e6ebf5;
+      --bg-card: #eef2f9;
+      --bg-input: #f8fafc;
+      --text-main: #1e293b;
+      --text-output: #1e3a8a;
+      --shadow-dark: #cbd5e1;
+      --shadow-light: #ffffff;
       --font-size: 18px;
     }
 
-    body.light-mode {
-      --bg: #e6ebf5;
-      --card: #eef2f9;
-      --input-bg: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --shadow: 6px 6px 14px #cbd5e1, -6px -6px 14px #ffffff;
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f8fafc;
+      --text-output: #ffffff;
+      --shadow-dark: #090d16;
+      --shadow-light: #2d3b55;
+    }
+
+    body.dark-mode.text-yellow {
+      --text-output: #fde047;
+    }
+
+    body.dark-mode.text-pink {
+      --text-output: #f472b6;
     }
 
     * {
@@ -34,13 +42,13 @@
     }
 
     body {
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg-body);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       padding: 14px;
-      transition: background 0.2s, color 0.2s;
+      color: var(--text-main);
+      transition: background 0.25s, color 0.25s;
     }
 
     .app-container {
@@ -62,15 +70,12 @@
     .logo {
       font-size: 19px;
       font-weight: 800;
-      color: #38bdf8;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      color: #3b82f6;
     }
 
     .status-badge {
-      background: #14532d;
-      color: #4ade80;
+      background: #10b981;
+      color: #ffffff;
       font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
@@ -78,24 +83,25 @@
     }
 
     .card-3d {
-      background: var(--card);
+      background: var(--bg-card);
       border-radius: 20px;
       padding: 14px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
+      box-shadow: 6px 6px 14px var(--shadow-dark), -6px -6px 14px var(--shadow-light);
+      transition: background 0.25s, box-shadow 0.25s;
     }
 
-    .toolbar {
+    .theme-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .color-dots {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .dot {
@@ -106,7 +112,11 @@
       cursor: pointer;
     }
 
-    .font-btns {
+    .dot-white { background: #ffffff; }
+    .dot-yellow { background: #fde047; }
+    .dot-pink { background: #f472b6; }
+
+    .font-controls {
       display: flex;
       gap: 6px;
     }
@@ -122,11 +132,12 @@
       flex: 1;
       padding: 11px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
+      border: none;
+      background: var(--bg-input);
       font-size: 15px;
       font-weight: 600;
+      color: var(--text-main);
+      box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
       outline: none;
     }
 
@@ -134,47 +145,53 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
+      border: none;
+      background: var(--bg-input);
+      color: var(--text-main);
       font-size: 18px;
       font-weight: bold;
+      box-shadow: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
       cursor: pointer;
     }
 
-    .section-label {
+    .swap-btn:active {
+      transform: translateY(2px) scale(0.95);
+    }
+
+    .box-label {
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.6px;
-      color: var(--muted);
-      margin-bottom: 8px;
       text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 8px;
     }
 
     textarea, .output-box {
       width: 100%;
-      min-height: 96px;
-      border: 1px solid var(--border);
+      min-height: 92px;
+      border: none;
       border-radius: 14px;
       padding: 12px;
-      background: var(--input-bg);
-      color: var(--text);
+      background: var(--bg-input);
       font-size: var(--font-size);
-      line-height: 1.45;
+      color: var(--text-output);
       resize: none;
       outline: none;
+      box-shadow: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+      line-height: 1.45;
     }
 
     .output-box {
-      font-weight: 600;
+      font-weight: 700;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .placeholder {
-      opacity: 0.5;
-      font-weight: 400;
+    .placeholder-text {
+      opacity: 0.55;
+      font-weight: 500;
     }
 
     .actions-row {
@@ -200,25 +217,23 @@
     }
 
     .btn:active {
-      transform: scale(0.95);
+      transform: translateY(2px) scale(0.96);
     }
 
-    .btn-dark {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .btn-light {
+      background: var(--bg-input);
+      color: var(--text-main);
+      box-shadow: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
     }
 
-    .btn-dark.recording {
-      background: #dc2626;
+    .btn-light.recording {
+      background: #ef4444;
       color: #ffffff;
-      border-color: #ef4444;
     }
 
-    .btn-blue {
-      background: linear-gradient(135deg, #4f46e5, #2563eb);
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #3b82f6);
       color: #ffffff;
-      padding: 11px 18px;
     }
 
     .btn-green {
@@ -232,27 +247,28 @@
     }
 
     .btn-purple {
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
       color: #ffffff;
     }
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
       background: #020617;
       color: #ffffff;
-      border: 1px solid #334155;
       padding: 10px 18px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s;
+      transition: opacity 0.25s;
       z-index: 999;
-      white-space: nowrap;
+      text-align: center;
+      max-width: 90%;
+      border: 1px solid #334155;
     }
 
     .toast.show {
@@ -260,23 +276,23 @@
     }
   </style>
 </head>
-<body>
+<body class="dark-mode text-pink">
   <div class="app-container">
     <div class="header">
       <div class="logo">&#127760; JOSI TRANSLATOR</div>
-      <div class="status-badge">&#9679; Online v20</div>
+      <div class="status-badge">&#9679; Online v21</div>
     </div>
 
-    <div class="card-3d toolbar">
-      <button class="btn btn-dark" id="themeBtn" onclick="toggleTheme()">&#9728; Claro</button>
+    <div class="card-3d theme-bar">
+      <button class="btn btn-light" id="themeBtn" onclick="toggleTheme()">&#9728; Claro</button>
       <div class="color-dots">
-        <button class="dot" style="background:#ffffff" onclick="setTextColor('#ffffff')" title="Branco"></button>
-        <button class="dot" style="background:#fde047" onclick="setTextColor('#fde047')" title="Amarelo"></button>
-        <button class="dot" style="background:#f472b6" onclick="setTextColor('#f472b6')" title="Rosa"></button>
+        <button class="dot dot-white" onclick="setTextColor('white')" title="Letra Branca"></button>
+        <button class="dot dot-yellow" onclick="setTextColor('yellow')" title="Letra Amarela"></button>
+        <button class="dot dot-pink" onclick="setTextColor('pink')" title="Letra Rosa"></button>
       </div>
-      <div class="font-btns">
-        <button class="btn btn-dark" onclick="changeFont(-2)">A-</button>
-        <button class="btn btn-dark" onclick="changeFont(2)">A+</button>
+      <div class="font-controls">
+        <button class="btn btn-light" onclick="changeFont(-2)">A-</button>
+        <button class="btn btn-light" onclick="changeFont(2)">A+</button>
       </div>
     </div>
 
@@ -284,14 +300,16 @@
       <select id="sourceLang">
         <option value="pt-BR" selected>Portugu&#234;s (BR)</option>
         <option value="en-US">Ingl&#234;s (EUA)</option>
-        <option value="fa-AF">Dari (AF)</option>
         <option value="es-ES">Espanhol</option>
+        <option value="fa-AF">Dari (AF)</option>
         <option value="fr-FR">Franc&#234;s</option>
         <option value="de-DE">Alem&#227;o</option>
         <option value="it-IT">Italiano</option>
         <option value="ar-SA">&#193;rabe</option>
       </select>
+
       <button class="swap-btn" onclick="swapLanguages()">&#8644;</button>
+
       <select id="targetLang">
         <option value="fa-AF" selected>Dari (AF)</option>
         <option value="en-US">Ingl&#234;s (EUA)</option>
@@ -304,40 +322,44 @@
       </select>
     </div>
 
+    <!-- 1. ENTRADA -->
     <div class="card-3d">
-      <div class="section-label">1. TEXTO OU FALA</div>
+      <div class="box-label">1. Texto ou Fala</div>
       <textarea id="inputText" placeholder="Digite aqui ou toque em Falar..."></textarea>
       <div class="actions-row">
-        <button class="btn btn-dark" id="micBtn" onclick="toggleMic()">&#127908; Falar</button>
-        <button class="btn btn-dark" onclick="clearAll()">&#128465; Limpar</button>
-        <button class="btn btn-blue" id="translateBtn" onclick="runTranslate()">Traduzir &#128640;</button>
+        <button class="btn btn-light" id="micBtn" onclick="toggleMic()">&#127908; Falar</button>
+        <button class="btn btn-light" onclick="clearAll()">&#128465; Limpar</button>
+        <button class="btn btn-primary" id="translateBtn" onclick="runTranslation()">Traduzir &#128640;</button>
       </div>
     </div>
 
+    <!-- 2. TRADUCAO OFICIAL -->
     <div class="card-3d">
-      <div class="section-label">2. TRADU&#199;&#195;O OFICIAL</div>
-      <div class="output-box" id="officialBox"><span class="placeholder">A tradu&#231;&#227;o aparecer&#225; aqui...</span></div>
+      <div class="box-label">2. Tradu&#231;&#227;o Oficial</div>
+      <div class="output-box" id="outputOfficial"><span class="placeholder-text">A tradu&#231;&#227;o aparecer&#225; aqui...</span></div>
       <div class="actions-row">
         <button class="btn btn-green" onclick="playAudio('official')">&#128266; Ouvir Tradu&#231;&#227;o</button>
-        <button class="btn btn-dark" onclick="copyBox('official')">&#128203; Copiar</button>
+        <button class="btn btn-light" onclick="copyBox('official')">&#128203; Copiar</button>
       </div>
     </div>
 
+    <!-- 3. TRANSLITERACAO -->
     <div class="card-3d">
-      <div class="section-label">3. TRANSLITERA&#199;&#195;O (ESCRITA LATINA)</div>
-      <div class="output-box" id="translitBox"><span class="placeholder">A translitera&#231;&#227;o aparecer&#225; aqui...</span></div>
+      <div class="box-label">3. Translitera&#231;&#227;o (Escrita Latina)</div>
+      <div class="output-box" id="outputTranslit"><span class="placeholder-text">A translitera&#231;&#227;o aparecer&#225; aqui...</span></div>
       <div class="actions-row">
         <button class="btn btn-orange" onclick="playAudio('translit')">&#128266; Ouvir Translitera&#231;&#227;o</button>
-        <button class="btn btn-dark" onclick="copyBox('translit')">&#128203; Copiar</button>
+        <button class="btn btn-light" onclick="copyBox('translit')">&#128203; Copiar</button>
       </div>
     </div>
 
+    <!-- 4. FONETICA -->
     <div class="card-3d">
-      <div class="section-label">4. FON&#201;TICA (S&#205;LABA POR S&#205;LABA EM PORTUGU&#202;S)</div>
-      <div class="output-box" id="phoneticBox"><span class="placeholder">A pron&#250;ncia s&#237;laba por s&#237;laba aparecer&#225; aqui...</span></div>
+      <div class="box-label">4. Fon&#233;tica (S&#237;laba por S&#237;laba em Portugu&#234;s)</div>
+      <div class="output-box" id="outputPhonetic"><span class="placeholder-text">A pron&#250;ncia s&#237;laba por s&#237;laba aparecer&#225; aqui...</span></div>
       <div class="actions-row">
         <button class="btn btn-purple" onclick="playAudio('phonetic')">&#128266; Ouvir Fon&#233;tica</button>
-        <button class="btn btn-dark" onclick="copyBox('phonetic')">&#128203; Copiar</button>
+        <button class="btn btn-light" onclick="copyBox('phonetic')">&#128203; Copiar</button>
       </div>
     </div>
   </div>
@@ -345,353 +367,336 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    var currentFont = 18;
-    var isLight = false;
-    var state = { official: '', translit: '', phonetic: '' };
-    var activeAudio = null;
+    let currentFontSize = 18;
+    let resOfficial = '';
+    let resTranslit = '';
+    let resPhonetic = '';
 
     function showToast(msg) {
-      var t = document.getElementById('toast');
+      const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2800);
+      setTimeout(function() { t.classList.remove('show'); }, 3000);
+    }
+
+    function playClickBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch (e) {}
     }
 
     function toggleTheme() {
-      isLight = !isLight;
-      document.body.classList.toggle('light-mode', isLight);
-      var btn = document.getElementById('themeBtn');
-      btn.innerHTML = isLight ? '&#127769; Escuro' : '&#9728; Claro';
-      if (isLight) {
-        document.documentElement.style.setProperty('--text', '#0f172a');
-      } else {
-        document.documentElement.style.setProperty('--text', '#ffffff');
-      }
+      playClickBeep();
+      const isDark = document.body.classList.toggle('dark-mode');
+      document.getElementById('themeBtn').innerHTML = isDark ? '&#9728; Claro' : '&#127769; Escuro';
     }
 
-    function setTextColor(hex) {
-      if (isLight) {
-        isLight = false;
-        document.body.classList.remove('light-mode');
-        document.getElementById('themeBtn').innerHTML = '&#9728; Claro';
-      }
-      document.documentElement.style.setProperty('--text', hex);
-      showToast('Cor das letras alterada!');
+    function setTextColor(color) {
+      playClickBeep();
+      document.body.classList.remove('text-white', 'text-yellow', 'text-pink');
+      if (color === 'yellow') document.body.classList.add('text-yellow');
+      if (color === 'pink') document.body.classList.add('text-pink');
+      showToast('Cor da letra alterada');
     }
 
     function changeFont(delta) {
-      currentFont = Math.min(32, Math.max(14, currentFont + delta));
-      document.documentElement.style.setProperty('--font-size', currentFont + 'px');
-      showToast('Tamanho da letra: ' + currentFont + 'px');
+      playClickBeep();
+      currentFontSize = Math.min(32, Math.max(14, currentFontSize + delta));
+      document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
+      showToast('Tamanho: ' + currentFontSize + 'px');
     }
 
     function swapLanguages() {
-      var s = document.getElementById('sourceLang');
-      var t = document.getElementById('targetLang');
-      var tmp = s.value;
+      playClickBeep();
+      const s = document.getElementById('sourceLang');
+      const t = document.getElementById('targetLang');
+      const temp = s.value;
       s.value = t.value;
-      t.value = tmp;
-      if (state.official) {
-        document.getElementById('inputText').value = state.official;
+      t.value = temp;
+      if (resOfficial) {
+        document.getElementById('inputText').value = resOfficial;
+        clearOutputs();
       }
     }
 
-    function clearAll() {
-      stopAudio();
-      document.getElementById('inputText').value = '';
-      state = { official: '', translit: '', phonetic: '' };
-      document.getElementById('officialBox').innerHTML = '<span class="placeholder">A tradução aparecerá aqui...</span>';
-      document.getElementById('translitBox').innerHTML = '<span class="placeholder">A transliteração aparecerá aqui...</span>';
-      document.getElementById('phoneticBox').innerHTML = '<span class="placeholder">A pronúncia sílaba por sílaba aparecerá aqui...</span>';
+    function clearOutputs() {
+      resOfficial = '';
+      resTranslit = '';
+      resPhonetic = '';
+      document.getElementById('outputOfficial').innerHTML = '<span class="placeholder-text">A tradução aparecerá aqui...</span>';
+      document.getElementById('outputTranslit').innerHTML = '<span class="placeholder-text">A transliteração aparecerá aqui...</span>';
+      document.getElementById('outputPhonetic').innerHTML = '<span class="placeholder-text">A pronúncia sílaba por sílaba aparecerá aqui...</span>';
     }
 
-    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var recognition = null;
-    var isRecording = false;
-    var micTimer = null;
+    function clearAll() {
+      playClickBeep();
+      document.getElementById('inputText').value = '';
+      clearOutputs();
+    }
 
-    if (SpeechRec) {
-      recognition = new SpeechRec();
-      recognition.continuous = true;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+    let micTimer = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
       recognition.interimResults = true;
-
       recognition.onstart = function() {
         isRecording = true;
-        var btn = document.getElementById('micBtn');
+        const btn = document.getElementById('micBtn');
         btn.classList.add('recording');
         btn.innerHTML = '&#9209; Gravando...';
-        showToast('Fale agora perto do microfone...');
-        clearTimeout(micTimer);
-        micTimer = setTimeout(function() {
-          if (isRecording) recognition.stop();
-        }, 15000);
       };
-
-      recognition.onresult = function(event) {
-        var fullText = '';
-        for (var i = 0; i < event.results.length; i++) {
-          fullText += event.results[i][0].transcript;
+      recognition.onresult = function(e) {
+        let finalStr = '';
+        for (let i = 0; i < e.results.length; i++) {
+          finalStr += e.results[i][0].transcript;
         }
-        document.getElementById('inputText').value = fullText;
+        document.getElementById('inputText').value = finalStr;
       };
-
-      recognition.onerror = function(e) {
-        isRecording = false;
-        clearTimeout(micTimer);
-        var btn = document.getElementById('micBtn');
-        btn.classList.remove('recording');
-        btn.innerHTML = '&#127908; Falar';
-        showToast('Erro no microfone: ' + e.error);
+      recognition.onerror = function() {
+        stopMicUI();
+        showToast('Use o microfone do teclado para ditar.');
       };
-
       recognition.onend = function() {
-        isRecording = false;
-        clearTimeout(micTimer);
-        var btn = document.getElementById('micBtn');
-        btn.classList.remove('recording');
-        btn.innerHTML = '&#127908; Falar';
+        stopMicUI();
         if (document.getElementById('inputText').value.trim()) {
-          runTranslate();
+          runTranslation();
         }
       };
+    }
+
+    function stopMicUI() {
+      isRecording = false;
+      clearTimeout(micTimer);
+      const btn = document.getElementById('micBtn');
+      btn.classList.remove('recording');
+      btn.innerHTML = '&#127908; Falar';
     }
 
     function toggleMic() {
+      playClickBeep();
       if (!recognition) {
-        showToast('Use o microfone do teclado do celular.');
+        document.getElementById('inputText').focus();
+        showToast('Toque no microfone do teclado para falar.');
         return;
       }
       if (isRecording) {
         recognition.stop();
+        stopMicUI();
       } else {
         recognition.lang = document.getElementById('sourceLang').value;
         try {
           recognition.start();
-        } catch (err) {
-          showToast('Permita o microfone no navegador.');
+          micTimer = setTimeout(function() { if (isRecording) recognition.stop(); }, 10000);
+        } catch (e) {
+          stopMicUI();
         }
       }
     }
 
-    function buildTranslitAndPhonetic(text, lang) {
+    const exactDict = {
+      'en-US': {
+        'oi': { t: 'Hi', tr: 'Hi', ph: 'rai' },
+        'olá': { t: 'Hello', tr: 'Hello', ph: 'rê-lôu' },
+        'ola': { t: 'Hello', tr: 'Hello', ph: 'rê-lôu' },
+        'bom dia': { t: 'Good morning', tr: 'Good morning', ph: 'gúd mór-nin' },
+        'boa tarde': { t: 'Good afternoon', tr: 'Good afternoon', ph: 'gúd áf-ter-nún' },
+        'boa noite': { t: 'Good evening', tr: 'Good evening', ph: 'gúd ív-nin' },
+        'tudo bem': { t: 'How are you?', tr: 'How are you?', ph: 'ráu ár iú?' },
+        'obrigado': { t: 'Thank you', tr: 'Thank you', ph: 'tén-kiú' },
+        'obrigada': { t: 'Thank you', tr: 'Thank you', ph: 'tén-kiú' }
+      }
+    };
+
+    function buildTranslit(text, lang) {
+      if (lang !== 'fa-AF' && lang !== 'ar-SA') return text;
+      let s = text
+        .replace(/سلام/g, 'Salam')
+        .replace(/شب بخیر/g, 'Shab Bakhair')
+        .replace(/شب‌بخیر/g, 'Shab Bakhair')
+        .replace(/به همه/g, 'ba hama')
+        .replace(/حالتان/g, 'haltan')
+        .replace(/چطور/g, 'chetor')
+        .replace(/خوب/g, 'khob')
+        .replace(/است/g, 'ast')
+        .replace(/تشکر/g, 'tashakor');
+
+      const map = {
+        'ا':'a','آ':'aa','ب':'b','پ':'p','ت':'t','ث':'s','ج':'j','چ':'ch',
+        'ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh','س':'s',
+        'ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f',
+        'ق':'q','ک':'k','ك':'k','گ':'g','ل':'l','م':'m','ن':'n','و':'o',
+        'ه':'h','ی':'i','ي':'i','ئ':'y','،':',','؟':'?'
+      };
+      return s.split('').map(function(c) { return map[c] !== undefined ? map[c] : c; }).join('');
+    }
+
+    function syllabifyWord(w) {
+      const clean = w.toLowerCase().replace(/[^a-zà-ÿ]/g, '');
+      if (clean.length <= 3) return w;
+      const parts = w.match(/[^aeiouyà-ÿ]*[aeiouyà-ÿ]+(?:[^aeiouyà-ÿ](?![aeiouyà-ÿ]))?/gi);
+      return parts ? parts.join('-') : w;
+    }
+
+    function buildPhonetic(translit, lang) {
       if (lang === 'fa-AF' || lang === 'ar-SA') {
-        var fixed = text
-          .replace(/سلام/g, 'Salam')
-          .replace(/شب\s*بخیر/g, 'Shab Bakhair')
-          .replace(/صبح\s*بخیر/g, 'Sobh Bakhair')
-          .replace(/حالتان/g, 'haltan')
-          .replace(/چطور/g, 'chetor')
-          .replace(/خوب/g, 'khob')
-          .replace(/است/g, 'ast')
-          .replace(/هستی/g, 'hasti')
-          .replace(/تشکر/g, 'Tashakor')
-          .replace(/بله/g, 'Bale')
-          .replace(/نخیر/g, 'Nakhair');
-
-        var map = {
-          'ا': 'a', 'آ': 'a', 'ب': 'b', 'پ': 'p', 'ت': 't', 'ث': 's', 'ج': 'j', 'چ': 'ch',
-          'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'ژ': 'zh', 'س': 's',
-          'ش': 'sh', 'ص': 's', 'ض': 'z', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f',
-          'ق': 'q', 'ک': 'k', 'ك': 'k', 'گ': 'g', 'ل': 'l', 'م': 'm', 'ن': 'n', 'و': 'o',
-          'ه': 'h', 'ی': 'i', 'ي': 'i', '؟': '?', '،': ','
-        };
-
-        var translit = '';
-        for (var i = 0; i < fixed.length; i++) {
-          var ch = fixed[i];
-          translit += (map[ch] !== undefined) ? map[ch] : ch;
-        }
-
-        var phon = translit
+        let p = translit
           .replace(/Salam/gi, 'sa-lâm')
           .replace(/Shab Bakhair/gi, 'sháb ba-khêr')
-          .replace(/Sobh Bakhair/gi, 'sôb ba-khêr')
+          .replace(/ba hama/gi, 'ba ha-má')
           .replace(/haltan/gi, 'hal-tan')
           .replace(/chetor/gi, 'tche-tôr')
           .replace(/khob/gi, 'khôb')
-          .replace(/hasti/gi, 'has-tí')
-          .replace(/Tashakor/gi, 'ta-sha-kúr')
-          .replace(/Nakhair/gi, 'na-khêr');
-
-        return { translit: translit, phonetic: phon };
+          .replace(/ast/gi, 'ast')
+          .replace(/tashakor/gi, 'ta-sha-kúr');
+        return p.split(' ').map(function(w) {
+          return w.indexOf('-') !== -1 ? w : syllabifyWord(w);
+        }).join(' ');
       }
-
       if (lang === 'en-US') {
-        var words = text.split(/\s+/);
-        var dict = {
-          'hi': 'rai', 'hello': 'rê-lôu', 'good': 'gúd', 'morning': 'mór-nin',
-          'afternoon': 'áf-ter-nún', 'evening': 'ív-nin', 'night': 'náit',
-          'how': 'ráu', 'are': 'ár', 'you': 'iú', 'thank': 'ténk', 'thanks': 'ténks',
-          'very': 'vé-ri', 'much': 'mâtch', 'please': 'plíz', 'yes': 'iés', 'no': 'nôu',
-          'ok': 'ôu-kêi', 'okay': 'ôu-kêi', 'sorry': 'só-ri', 'excuse': 'eks-kiúz',
-          'me': 'mí', 'my': 'mái', 'name': 'nêim', 'is': 'íz', 'what': 'uót',
-          'where': 'uér', 'water': 'uó-ter', 'food': 'fúd', 'help': 'rélp',
-          'beautiful': 'biú-ti-ful', 'friend': 'frénd', 'love': 'lâv', 'fine': 'fáin',
-          'well': 'uél', 'and': 'énd', 'the': 'dâ', 'to': 'tú', 'i': 'ái', 'am': 'ém'
-        };
-
-        var phonWords = words.map(function(w) {
-          var clean = w.toLowerCase().replace(/[^a-z]/g, '');
-          var punct = w.replace(/[a-zA-Z]/g, '');
-          if (dict[clean]) return dict[clean] + punct;
-          var syl = clean
-            .replace(/tion/g, 'xân')
-            .replace(/oo/g, 'ú')
-            .replace(/ee/g, 'í')
-            .replace(/sh/g, 'x')
-            .replace(/ch/g, 'tch')
-            .replace(/th/g, 't')
-            .replace(/([aeiouy]+[^aeiouy]+)/g, '$1-')
-            .replace(/-$/, '');
-          return (syl || clean) + punct;
-        });
-
-        return { translit: text, phonetic: phonWords.join(' ') };
+        let p = translit
+          .replace(/hello/gi, 'rê-lôu')
+          .replace(/hi/gi, 'rai')
+          .replace(/good/gi, 'gúd')
+          .replace(/morning/gi, 'mór-nin')
+          .replace(/afternoon/gi, 'áf-ter-nún')
+          .replace(/evening/gi, 'ív-nin')
+          .replace(/night/gi, 'náit')
+          .replace(/how/gi, 'ráu')
+          .replace(/are/gi, 'ár')
+          .replace(/you/gi, 'iú')
+          .replace(/thank/gi, 'tén-kiú')
+          .replace(/everyone/gi, 'é-vri-uân')
+          .replace(/all/gi, 'ól');
+        return p.split(' ').map(function(w) {
+          return w.indexOf('-') !== -1 ? w : syllabifyWord(w);
+        }).join(' ');
       }
-
-      var genericSyl = text.split(/\s+/).map(function(w) {
-        return w.replace(/([aeiouáéíóúâêôãõ]+[^aeiouáéíóúâêôãõ\s.,!?]+)/gi, '$1-').replace(/-$/, '');
-      }).join(' ');
-
-      return { translit: text, phonetic: genericSyl };
+      return translit.split(' ').map(syllabifyWord).join(' ');
     }
 
-    async function runTranslate() {
-      var raw = document.getElementById('inputText').value.trim();
+    async function runTranslation() {
+      playClickBeep();
+      const raw = document.getElementById('inputText').value.trim();
       if (!raw) {
         showToast('Digite ou fale algo primeiro!');
         return;
       }
 
-      var btn = document.getElementById('translateBtn');
+      const btn = document.getElementById('translateBtn');
       btn.disabled = true;
       btn.textContent = 'Traduzindo...';
 
-      var src = document.getElementById('sourceLang').value;
-      var tgt = document.getElementById('targetLang').value;
-      var srcShort = src.split('-')[0];
-      var tgtShort = (tgt === 'fa-AF') ? 'fa' : tgt.split('-')[0];
-      var cleanLower = raw.toLowerCase().replace(/[!?.,]/g, '').trim();
+      const src = document.getElementById('sourceLang').value;
+      const tgt = document.getElementById('targetLang').value;
+      const lower = raw.toLowerCase().replace(/[!?.]+$/, '').trim();
+
+      if (src === 'pt-BR' && exactDict[tgt] && exactDict[tgt][lower]) {
+        const hit = exactDict[tgt][lower];
+        resOfficial = hit.t;
+        resTranslit = hit.tr;
+        resPhonetic = hit.ph;
+        renderOutputs();
+        btn.disabled = false;
+        btn.innerHTML = 'Traduzir &#128640;';
+        return;
+      }
+
+      const srcCode = src.split('-')[0];
+      const tgtCode = tgt === 'fa-AF' ? 'fa' : tgt.split('-')[0];
 
       try {
-        var translated = '';
-
-        if (src === 'pt-BR' && tgt === 'en-US' && (cleanLower === 'oi' || cleanLower === 'olá' || cleanLower === 'ola')) {
-          translated = 'Hi';
-        } else {
-          var apiLangPair = srcShort + '|' + ((tgt === 'en-US') ? 'en-US' : tgtShort);
-          var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(raw) + '&langpair=' + encodeURIComponent(apiLangPair);
-          var res = await fetch(url);
-          var data = await res.json();
-          if (data && data.responseData && data.responseData.translatedText) {
-            translated = data.responseData.translatedText;
-          }
-        }
-
-        if (!translated) translated = raw;
-
-        var extras = buildTranslitAndPhonetic(translated, tgt);
-        state.official = translated;
-        state.translit = extras.translit;
-        state.phonetic = extras.phonetic;
-
-        document.getElementById('officialBox').textContent = state.official;
-        document.getElementById('translitBox').textContent = state.translit;
-        document.getElementById('phoneticBox').textContent = state.phonetic;
+        const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(raw) + '&langpair=' + srcCode + '|' + tgtCode;
+        const r = await fetch(url);
+        const j = await r.json();
+        resOfficial = (j && j.responseData && j.responseData.translatedText) ? j.responseData.translatedText : raw;
+        resTranslit = buildTranslit(resOfficial, tgt);
+        resPhonetic = buildPhonetic(resTranslit, tgt);
+        renderOutputs();
       } catch (e) {
-        showToast('Erro de rede ao traduzir.');
+        showToast('Erro de conexão ao traduzir.');
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'Traduzir &#128640;';
       }
     }
 
-    function stopAudio() {
-      if (activeAudio) {
-        try {
-          activeAudio.pause();
-          activeAudio.src = '';
-        } catch (e) {}
-        activeAudio = null;
-      }
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
-    }
-
-    function playMp3Stream(textToSpeak, langCode, fallbackPhonetic) {
-      stopAudio();
-      showToast('Tocando áudio (v20)...');
-
-      var ttsUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + encodeURIComponent(langCode) + '&q=' + encodeURIComponent(textToSpeak.slice(0, 180));
-      var audio = new Audio();
-      audio.referrerPolicy = 'no-referrer';
-      audio.src = ttsUrl;
-      activeAudio = audio;
-
-      audio.onerror = function() {
-        if (fallbackPhonetic && langCode !== 'pt-BR') {
-          var cleanPhon = fallbackPhonetic.replace(/-/g, '');
-          var fbUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=' + encodeURIComponent(cleanPhon.slice(0, 180));
-          var fbAudio = new Audio();
-          fbAudio.referrerPolicy = 'no-referrer';
-          fbAudio.src = fbUrl;
-          activeAudio = fbAudio;
-          fbAudio.play().catch(function() {
-            speakNativeFallback(cleanPhon, 'pt-BR');
-          });
-        } else {
-          speakNativeFallback(textToSpeak, langCode);
-        }
-      };
-
-      audio.play().catch(function() {
-        audio.onerror();
-      });
-    }
-
-    function speakNativeFallback(text, lang) {
-      if (!window.speechSynthesis) {
-        showToast('Áudio bloqueado pelo navegador.');
-        return;
-      }
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-      window.speechSynthesis.resume();
+    function renderOutputs() {
+      document.getElementById('outputOfficial').textContent = resOfficial;
+      document.getElementById('outputTranslit').textContent = resTranslit;
+      document.getElementById('outputPhonetic').textContent = resPhonetic;
     }
 
     function playAudio(type) {
-      var tgt = document.getElementById('targetLang').value;
+      playClickBeep();
+      let textToSpeak = '';
+      let langCode = 'pt';
 
       if (type === 'official') {
-        if (!state.official) { showToast('Traduza um texto primeiro!'); return; }
-        var ttsLang = (tgt === 'fa-AF') ? 'fa' : (tgt === 'en-US' ? 'en' : tgt.split('-')[0]);
-        playMp3Stream(state.official, ttsLang, state.phonetic);
+        textToSpeak = resOfficial;
+        const tgt = document.getElementById('targetLang').value;
+        langCode = tgt === 'fa-AF' ? 'fa' : tgt.split('-')[0];
       } else if (type === 'translit') {
-        if (!state.translit) { showToast('Traduza um texto primeiro!'); return; }
-        var cleanT = state.translit.replace(/-/g, '');
-        var tLang = (tgt === 'en-US') ? 'en' : 'pt-BR';
-        playMp3Stream(cleanT, tLang, state.phonetic);
-      } else if (type === 'phonetic') {
-        if (!state.phonetic) { showToast('Traduza um texto primeiro!'); return; }
-        var cleanP = state.phonetic.replace(/-/g, '');
-        playMp3Stream(cleanP, 'pt-BR', null);
+        textToSpeak = resTranslit;
+        langCode = 'pt';
+      } else {
+        textToSpeak = resPhonetic.replace(/-/g, '');
+        langCode = 'pt';
       }
+
+      if (!textToSpeak) {
+        showToast('Traduza um texto primeiro!');
+        return;
+      }
+
+      showToast('Carregando voz online...');
+
+      // Usa API publica de MP3 em Base64 (StreamElements / Google Proxy CORS-free) para tocar direto no hardware sem depender do Android TTS
+      const voiceName = langCode === 'en' ? 'Brian' : (langCode === 'es' ? 'Miguel' : 'Vitoria');
+      const fallbackText = (langCode === 'fa' || langCode === 'ar') ? resPhonetic.replace(/-/g, '') : textToSpeak;
+      const streamUrl = 'https://api.streamelements.com/kappa/v2/speech?voice=' + voiceName + '&text=' + encodeURIComponent(fallbackText);
+
+      const audio = new Audio(streamUrl);
+      audio.volume = 1.0;
+      audio.play().then(function() {
+        showToast('Reproduzindo voz...');
+      }).catch(function() {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(fallbackText);
+          u.lang = 'pt-BR';
+          window.speechSynthesis.speak(u);
+          window.speechSynthesis.resume();
+        }
+      });
     }
 
     async function copyBox(type) {
-      var val = state[type];
-      if (!val) { showToast('Nada para copiar ainda.'); return; }
+      playClickBeep();
+      const val = type === 'official' ? resOfficial : (type === 'translit' ? resTranslit : resPhonetic);
+      if (!val) {
+        showToast('Nada para copiar.');
+        return;
+      }
       try {
         await navigator.clipboard.writeText(val);
         showToast('Copiado!');
-      } catch (e) {
-        showToast('Erro ao copiar.');
-      }
+      } catch (e) {}
     }
   </script>
 </body>
